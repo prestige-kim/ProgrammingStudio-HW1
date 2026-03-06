@@ -4,7 +4,7 @@
 
 int findRoom(int persons[5]){
     int randomIdx = 0;
-    int result = -1;
+    int result = 0;
     int count = 0;
     
     srand(time(NULL)); // rand()가 매번 같은 난수를 생성하지 않도록
@@ -12,17 +12,9 @@ int findRoom(int persons[5]){
     while(1){
         randomIdx = rand() % 5; // 0~4까지의 랜덤한 난수를 뽑기
 
-        if(persons[randomIdx] == 2){ // 방이 꽉 찬 상황인지 검토하는 조건문
-            int i;
-            for(i = 0 ; i < 5 ; i++){
-                if(persons[i] == 2)
-                    count++;
-            }
-            if(count == 5) // 방 전체가 꽉 찬 경우
-                break;
+        if(persons[randomIdx] == 2){ // 이미 2명이면 다른 방 탐색
+            continue;
         }
-
-
         else{
             // 랜덤으로 찾은 호실에 사람이 0명이거나 1명이면 그 호실에 학생을 넣고 방 번호를 result에 저장한다.
             persons[randomIdx]++;
@@ -31,23 +23,19 @@ int findRoom(int persons[5]){
         }
     }
 
-    if(result >= 0)
-        return result+1; // 1~5호로 리턴하기 위해서 1을 더한다
-    
-    else // 방이 꽉 찬 상황 >> 에러처리를 위해 -1을 리턴
-        return -1;
+    return result+1;
 
 }
 
 void printReport(char mn[10][20], int mr[10], int mc, char wn[10][20], int wr[10], int wc){
     int i;
 
-    printf("남학생 명단 (%d)\n", mc);
+    printf("남학생 명단 (%d명)\n", mc);
     for(i = 0 ; i < mc ; i++){
         printf("%d. %s [10%d호]\n", i+1, mn[i], mr[i]); // 이름배열(mn[])의 인덱스와 배정된 방 번호배열(mr[])의 인덱스가 같으니 같이 출력
     }
 
-    printf("\n여학생 명단 (%d)\n", wc);
+    printf("\n여학생 명단 (%d명)\n", wc);
     for(i = 0 ; i < wc ; i++){
         printf("%d. %s [20%d호]\n", i+1, wn[i], wr[i]); // 이름배열(wn[])의 인덱스와 배정된 방 번호배열(wr[])의 인덱스가 같으니 같이 출력
     }
@@ -100,6 +88,10 @@ int main(){
         scanf("%d", &menu);
 
         if(menu == 1){
+            if(mc >= 10){ // 등록인원 초과시 반복문 탈출
+                checkError = 1;
+                break;
+            }
             printf("학생 이름은? > ");
             scanf(" %s", mn[mc]);
 
@@ -141,6 +133,9 @@ int main(){
         printf("====================================\n");
 
         printReport(mn, mr, mc, wn, wr, wc);
+    }
+    else{
+        printf("***등록인원 초과! 프로그램을 종료합니다.***\n");
     }
 
     return 0;
